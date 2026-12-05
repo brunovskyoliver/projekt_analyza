@@ -28,19 +28,21 @@ def vypocitajSifra1(iVeta):
 def vypocitajSifra2(iVeta):
     lPosun: int = 1
     lSifra = ""
+    poradie=0
     for pismeno in iVeta:
-        lPosun = lPosun%cPismenAbecedy
+        lPosun = (lPosun)%cPismenAbecedy
         lPoradiePismena = ord(pismeno)
         if pismeno == " " or pismeno in cIntrepZnamienka:
             lPosun = 1
+            poradie +=1
             lSifra += pismeno
         else:
-            if (lPoradiePismena + lPosun >= cPrveMalePismeno and lPoradiePismena + lPosun <= cPrveMalePismeno + (cPismenAbecedy-1)) \
-                or (lPoradiePismena + lPosun >= cPrveMalePismeno - cRozdielHodnotPismen and lPoradiePismena + lPosun <= cPrveMalePismeno - cRozdielHodnotPismen + (cPismenAbecedy-1)):
+            if (lPoradiePismena + lPosun + poradie >= cPrveMalePismeno and lPoradiePismena + lPosun + poradie <= cPrveMalePismeno + (cPismenAbecedy-1)) \
+                or (lPoradiePismena + lPosun + poradie >= cPrveMalePismeno - cRozdielHodnotPismen and lPoradiePismena + lPosun + poradie<= cPrveMalePismeno - cRozdielHodnotPismen + (cPismenAbecedy-1)):
             # zisťujeme či sa novo vzniknuté písmeno nachádza medzi veľkými alebo malými písmenami ASCII kódu
-                lSifra += chr(lPoradiePismena + lPosun)
+                lSifra += chr(lPoradiePismena + lPosun+poradie)
             else:
-                lSifra += chr(lPoradiePismena + lPosun - cPismenAbecedy)
+                lSifra += chr(lPoradiePismena + lPosun+poradie - cPismenAbecedy)
             lPosun += 1
     return lSifra
 
@@ -79,19 +81,38 @@ def vypocitajSifra3(iVeta):
 def komprimuj(iVeta):
     lVelke = True
     lSifra = ""
-    for pismeno in iVeta:
-        if pismeno == " ":
-            lVelke = True if not lVelke else False
-        else:
-            if pismeno in cIntrepZnamienka:
-                lSifra += pismeno
-            elif ord(pismeno) >= cPrveMalePismeno and lVelke:
-                lSifra += chr(ord(pismeno) - cRozdielHodnotPismen)
-            elif ord(pismeno) < cPrveMalePismeno and not lVelke:
-                lSifra += chr(ord(pismeno) + cRozdielHodnotPismen)
+    posledna_medzera = -1
+    sucasna_medzera = 0
+    #for pismeno in iVeta:
+    #     if pismeno == " ":
+    #         lVelke = True if not lVelke else False
+    #     else:
+    #         if pismeno in cIntrepZnamienka:
+    #             lSifra += pismeno
+    #         elif ord(pismeno) >= cPrveMalePismeno and lVelke:
+    #             lSifra += chr(ord(pismeno) - cRozdielHodnotPismen)
+    #         elif ord(pismeno) < cPrveMalePismeno and not lVelke:
+    #             lSifra += chr(ord(pismeno) + cRozdielHodnotPismen)
+    #         else:
+    #             lSifra += pismeno
+    # return lSifra
+    for i in range(len(iVeta)):
+        if iVeta[i] == " " or iVeta[i] in cIntrepZnamienka:
+            sucasna_medzera =i
+            slovo = iVeta[posledna_medzera+1:sucasna_medzera]
+            if ord(iVeta[posledna_medzera+1]) >= cPrveMalePismeno:
+                lSifra += chr(ord(iVeta[posledna_medzera+1]) - cRozdielHodnotPismen)
             else:
-                lSifra += pismeno
+                lSifra += iVeta[posledna_medzera+1]
+            for j in range(1,len(slovo)):
+                if ord(slovo[j]) < cPrveMalePismeno:
+                    lSifra += chr(ord(slovo[j])+cRozdielHodnotPismen)
+                else:
+                    lSifra += slovo[j]
+            posledna_medzera=sucasna_medzera
     return lSifra
+
+
 
 def zamenaRetazca(iVeta, iRetazec):
     lVeta = ""
@@ -154,25 +175,39 @@ def slova1(iVeta):
     pocet_slov=1
     slova_na_samohlasku=0
     slova_na_spoluhlasku=0
+    posledna_medzera=-1
+    sucasna_medzera=0
+    slovo = ""
+    count_samohlaska = 0
+    count_spoluhlaska = 0
 
     if iVeta[0] in cSamohlasky:
         slova_na_samohlasku=slova_na_samohlasku+1
     elif iVeta[0] in cSpoluhlasky:
         slova_na_spoluhlasku=slova_na_spoluhlasku+1
 
-    for a in range(len(iVeta)):
-        if iVeta[a]==" ":
-            pocet_slov=pocet_slov+1
-            if iVeta[a+1] in cSamohlasky:
-                slova_na_samohlasku=slova_na_samohlasku+1
-            elif iVeta[a+1] in cSpoluhlasky:
-                slova_na_spoluhlasku=slova_na_spoluhlasku+1
+    
+            
 
     print("Počet slov vo vete: "+str(pocet_slov))
     print("Počet slov začínajúcich na samohlásku: "+str(slova_na_samohlasku))
     print("Počet slov začínajúcich na spoluhlásku: "+str(slova_na_spoluhlasku))
-    print("Dĺžky slov vo vete:")
-
+    #print("Dĺžky slov vo vete:")
+    print("Jednotlivé slová a počty ich spolu/samohlások.")
+    for a in range(len(iVeta)):
+        if iVeta[a]==" " or iVeta[a] in cIntrepZnamienka:
+            count_samohlaska = 0
+            count_spoluhlaska = 0
+            sucasna_medzera=a
+            slovo = iVeta[posledna_medzera+1:sucasna_medzera]
+            for i in range(len(slovo)):
+                if iVeta[posledna_medzera+1+i] in cSamohlasky:
+                    count_samohlaska += 1
+                elif iVeta[posledna_medzera+1+i] in cSpoluhlasky:
+                    count_spoluhlaska += 1
+            print(f"{slovo} - {count_samohlaska} / {count_spoluhlaska}")
+            posledna_medzera=sucasna_medzera
+            slovo = ""
 def slova2(iVeta):
     posledna_medzera=-1
     sucasna_medzera=0
@@ -188,7 +223,7 @@ def slova2(iVeta):
         # SJ-->
             sucasna_medzera=a
             count_slovo +=1
-            print(iVeta[(posledna_medzera+1):sucasna_medzera]+" - "+str(sucasna_medzera-(posledna_medzera+1)))
+            #print(iVeta[(posledna_medzera+1):sucasna_medzera]+" - "+str(sucasna_medzera-(posledna_medzera+1)))
             if (sucasna_medzera-(posledna_medzera+1))>dlzka_max_slova:
                 najdlhsie_slova = ""
                 dlzka_max_slova=(sucasna_medzera-(posledna_medzera+1))
